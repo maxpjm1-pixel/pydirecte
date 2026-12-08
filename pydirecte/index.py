@@ -923,8 +923,7 @@ def login(session: Session, password: str) -> list[Account]:
         "uuid": session.device_uuid,
         "isReLogin": False,
         "sesouvenirdemoi": True,
-        "motdepasse": urllib.parse.quote(password)
-    }
+        "motdepasse": password    }
     
     if encoded_double_auth:
         body.update(encoded_double_auth)
