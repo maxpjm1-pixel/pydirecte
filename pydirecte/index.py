@@ -883,30 +883,38 @@ def decode_double_auth(double_auth: Any) -> DoubleAuth:
 
 def init_login(body: dict, token: Optional[str] = None) -> Request:
     request_gtk = Request("/login.awp?gtk=1")
-    response_gtk = request_gtk.send_raw()
-    
+
+    response_gtk = requests.get(
+        request_gtk.url,
+        params=request_gtk.params,
+        headers=request_gtk.headers,
+        timeout=20,
+    )
+
+    response_gtk.raise_for_status()
+
     cookies = []
     gtk = None
-    
+
     for cookie in response_gtk.cookies:
         cookies.append(f"{cookie.name}={cookie.value}")
-        if cookie.name == "GTK":
+
+        if cookie.name.upper() == "GTK":
             gtk = cookie.value
-    
+
     if not gtk:
         raise Exception("GTK cookie not found")
-    
+
     request = Request("/login.awp")
     request.set_form_data(body)
+
     request.headers["X-GTK"] = gtk
     request.headers["Cookie"] = "; ".join(cookies)
-    
+
     if token:
         request.set_token(token)
-    
+
     return request
-
-
 def login(session: Session, password: str) -> list[Account]:
     encoded_double_auth = encode_double_auth(session.double_auth)
     
